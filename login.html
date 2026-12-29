@@ -180,10 +180,15 @@ signupForm.addEventListener("submit",async event=>{
  try{
   const result=await auth.createUserWithEmailAndPassword(email,password);
 
-  await result.user.updateProfile({
-   displayName:name
-  });
-
+  
+await window.db.collection("customers").doc(result.user.uid).set({
+  uid: result.user.uid,
+  fullName: name,
+  email: email,
+  role: "customer",
+  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+});
+  
   showMessage("Account created successfully!");
   window.location.replace("dashboard.html");
 
