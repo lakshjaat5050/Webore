@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEBLEGENT | Customer Dashboard</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#090711;color:white;min-height:100vh}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:18px 6%;border-bottom:1px solid #292038;
+ background:#100c1b;position:sticky;top:0;z-index:5
+}
+.logo{font-size:23px;font-weight:800;color:#bd8aff}
+.logo span{color:white}
+button{cursor:pointer;border:0}
+.logout{background:#28183e;color:white;padding:11px 17px;border-radius:9px}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+.welcome{margin-bottom:28px}
+.welcome h1{font-size:30px;margin-bottom:9px}
+.welcome p,.muted{color:#aaa}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:25px}
+.card{
+ background:linear-gradient(145deg,#1b1429,#110e19);
+ border:1px solid #38264f;border-radius:15px;padding:22px
+}
+.card small{color:#b99bdf}
+.card h2{font-size:27px;margin-top:12px}
+.section-title{font-size:20px;margin:27px 0 15px}
+.request{border:1px solid #7045a0}
+.request p{color:#b9adc8;margin:10px 0 18px;line-height:1.5}
+.primary{
+ background:linear-gradient(90deg,#773bc0,#a65be8);
+ color:white;padding:13px 18px;border-radius:9px;font-weight:bold
+}
+.project-list{display:grid;gap:12px}
+.project-item{
+ background:#151020;padding:17px;border:1px solid #30233f;
+ border-radius:12px;display:flex;justify-content:space-between;
+ gap:10px;align-items:center
+}
+.status{font-size:12px;color:#d6b5ff;background:#38234f;padding:7px 10px;border-radius:20px}
+.form-box{display:none;margin-top:18px}
+input,textarea,select{
+ width:100%;padding:13px;margin:8px 0 14px;
+ border:1px solid #40304f;border-radius:9px;
+ background:#100d18;color:white;outline:none
+}
+label{font-size:13px;color:#c8b7dc}
+textarea{min-height:100px;resize:vertical}
+.empty{color:#aaa;padding:20px 0}
+footer{text-align:center;color:#777;padding:30px;font-size:13px}
+#loading{text-align:center;padding:50px;color:#c69aff}
+@media(max-width:650px){
+ .stats{grid-template-columns:1fr}
+ .welcome h1{font-size:25px}
+ .project-item{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">WEB<span>LEGENT</span></div>
+ <button class="logout" id="logoutBtn">Logout ↗</button>
+</header>
+
+<div id="loading">Loading your dashboard...</div>
+
+<main id="dashboard" style="display:none">
+
+ <section class="welcome">
+  <h1>Welcome, <span id="customerName">Customer</span> 👋</h1>
+  <p>Manage your website projects in one place.</p>
+  <p class="muted" id="customerEmail" style="margin-top:8px"></p>
+ </section>
+
+ <section class="stats">
+  <div class="card">
+   <small>MY PROJECTS</small>
+   <h2 id="totalProjects">0</h2>
+  </div>
+  <div class="card">
+   <small>PENDING PROJECTS</small>
+   <h2 id="pendingProjects">0</h2>
+  </div>
+  <div class="card">
+   <small>COMPLETED PROJECTS</small>
+   <h2 id="completedProjects">0</h2>
+  </div>
+ </section>
+
+ <h2 class="section-title">Start Something New</h2>
+ <section class="card request">
+  <h3>🌐 Build Your Own Website</h3>
+  <p>Tell us about your idea. Our team will review your request and contact you.</p>
+  <button class="primary" id="showFormBtn">+ Create Website Request</button>
+
+  <form class="form-box" id="requestForm">
+   <label>Website Name</label>
+   <input id="siteName" required placeholder="Enter website name">
+
+   <label>Website Type</label>
+   <select id="siteType" required>
+    <option value="">Select website type</option>
+    <option>Business Website</option>
+    <option>E-commerce Website</option>
+    <option>Portfolio Website</option>
+    <option>Blog Website</option>
+    <option>Other</option>
+   </select>
+
+   <label>Describe Your Idea</label>
+   <textarea id="siteDescription" required placeholder="Tell us what you want..."></textarea>
+
+   <button class="primary" type="submit" id="submitBtn">Submit Request</button>
+  </form>
+ </section>
+
+ <h2 class="section-title">My Projects</h2>
+ <section class="card">
+  <div class="project-list" id="projectList">
+   <p class="empty">Loading projects...</p>
+  </div>
+ </section>
+
+ <h2 class="section-title">Quick Access</h2>
+ <section class="stats">
+  <div class="card">
+   <h3>💬 Messages</h3>
+   <p class="muted" style="margin-top:10px">Admin chat coming soon.</p>
+  </div>
+  <div class="card">
+   <h3>👤 My Profile</h3>
+   <p class="muted" style="margin-top:10px">Your account details.</p>
+  </div>
+  <div class="card">
+   <h3>🎧 Support</h3>
+   <p class="muted" style="margin-top:10px">Customer support coming soon.</p>
+  </div>
+ </section>
+
+</main>
+
+<footer>© 2026 WEBLEGENT. All rights reserved.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+
+<script>
+const auth = window.auth;
+const db = window.db;
+
+const loading = document.getElementById("loading");
+const dashboard = document.getElementById("dashboard");
+
+let currentUser = null;
+let unsubscribeProjects = null;
+
+auth.onAuthStateChanged(async user => {
+ if (!user) {
+  window.location.href = "login.html";
+  return;
+ }
+
+ currentUser = user;
+
+ document.getElementById("customerName").textContent =
+  user.displayName || "Customer";
+
+ document.getElementById("customerEmail").textContent =
+  user.email || "";
+
+ loading.style.display = "none";
+ dashboard.style.display = "block";
+
+ loadProjects();
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+ try {
+  await auth.signOut();
+  window.location.href = "login.html";
+ } catch(error) {
+  alert("Logout failed: " + error.message);
+ }
+});
+
+document.getElementById("showFormBtn").addEventListener("click", () => {
+ const form = document.getElementById("requestForm");
+ form.style.display = form.style.display === "block" ? "none" : "block";
+});
+
+async function loadProjects() {
+ try {
+  if (unsubscribeProjects) unsubscribeProjects();
+
+  unsubscribeProjects = db.collection("websiteRequests")
+   .where("userId", "==", currentUser.uid)
+   .onSnapshot(snapshot => {
+
+    const list = document.getElementById("projectList");
+    list.innerHTML = "";
+
+    let pending = 0;
+    let completed = 0;
+
+    document.getElementById("totalProjects").textContent = snapshot.size;
+
+    if (snapshot.empty) {
+     list.innerHTML = '<p class="empty">No projects yet. Create your first website request!</p>';
+    }
+
+    snapshot.forEach(doc => {
+     const project = doc.data();
+     const status = project.status || "Pending";
+
+     if (status === "Completed") completed++;
+     else if (status === "Pending") pending++;
+
+     const item = document.createElement("div");
+     item.className = "project-item";
+
+     const info = document.createElement("div");
+     const name = document.createElement("h3");
+     name.textContent = project.siteName || "Website Project";
+
+     const type = document.createElement("p");
+     type.className = "muted";
+     type.style.marginTop = "7px";
+     type.textContent = project.siteType || "";
+
+     info.append(name, type);
+
+     const badge = document.createElement("span");
+     badge.className = "status";
+     badge.textContent = status;
+
+     item.append(info, badge);
+     list.appendChild(item);
+    });
+
+    document.getElementById("pendingProjects").textContent = pending;
+    document.getElementById("completedProjects").textContent = completed;
+
+   }, error => {
+    console.error(error);
+    document.getElementById("projectList").textContent =
+     "Could not load projects. Please check Firestore setup and security rules.";
+   });
+
+ } catch(error) {
+  console.error(error);
+ }
+}
+
+document.getElementById("requestForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ if (!currentUser) return;
+
+ const submitBtn = document.getElementById("submitBtn");
+ submitBtn.disabled = true;
+ submitBtn.textContent = "Submitting...";
+
+ try {
+  await db.collection("websiteRequests").add({
+   userId: currentUser.uid,
+   customerName: currentUser.displayName || "",
+   customerEmail: currentUser.email || "",
+   siteName: document.getElementById("siteName").value.trim(),
+   siteType: document.getElementById("siteType").value,
+   description: document.getElementById("siteDescription").value.trim(),
+   status: "Pending",
+   createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  alert("Your website request has been submitted!");
+  event.target.reset();
+  event.target.style.display = "none";
+
+ } catch(error) {
+  console.error(error);
+  alert("Request failed. Please check Firestore setup and security rules.");
+ } finally {
+  submitBtn.disabled = false;
+  submitBtn.textContent = "Submit Request";
+ }
+});
+</script>
+
+</body>
+</html>
